@@ -26,4 +26,8 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  {
+    files: ['netlify/server/**/*.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])

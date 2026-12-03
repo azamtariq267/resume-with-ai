@@ -8,7 +8,7 @@ import pdfToText from 'react-pdftotext'
 
 const Dashboard = () => {
 
-  const {user, token} = useSelector(state => state.auth)
+  const {user} = useSelector(state => state.auth)
 
   const colors = ["#9333ea", "#d97706", "#dc2626", "#0284c7", "#16a34a"]
 
@@ -67,7 +67,7 @@ const Dashboard = () => {
       formData.append('resumeId', editResumeId)
       formData.append('resumeData', JSON.stringify({title}))
       const {data} = await api.put('/api/resumes/update', formData)
-      setAllResumes(allResumes.map(resume => resume._id === editResumeId ? {...resume, title} : resume))
+      setAllResumes(allResumes.map(resume => resume._id === editResumeId ? data.resume : resume))
       setTitle('')
       setEditResumeId('')
       toast.success(data.message)
