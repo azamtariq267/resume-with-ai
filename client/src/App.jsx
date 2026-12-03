@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Route, Routes, useNavigate } from 'react-router-dom'
+import { getUser, handleAuthCallback } from '@netlify/identity'
 import Home from './pages/Home'
 import Layout from './pages/Layout'
 import Dashboard from './pages/Dashboard'
@@ -7,33 +8,41 @@ import ResumeBuilder from './pages/ResumeBuilder'
 import Preview from './pages/Preview'
 import Login from './pages/Login'
 import { useDispatch } from 'react-redux'
-import api from './configs/api'
-import { login, setLoading } from './app/features/authSlice'
-import {Toaster} from 'react-hot-toast'
+import { login, logout, setLoading } from './app/features/authSlice'
+import toast, { Toaster } from 'react-hot-toast'
 
 const App = () => {
 
   const dispatch = useDispatch()
-
-  const getUserData = async () => {
-    const token = localStorage.getItem('token')
-    try {
-      if(token){
-        const { data } = await api.get('/api/users/data', {headers: {Authorization: `Bearer ${token}`}})
-        if(data.user){
-          dispatch(login({token, user: data.user}))
-        }
-      }
-    } catch (error) {
-      console.log(error.message)
-    } finally {
-      dispatch(setLoading(false))
-    }
-  }
+  const navigate = useNavigate()
+  const initialized = useRef(false)
 
   useEffect(() => {
-    getUserData()
-  }, [])
+    if (initialized.current) return
+    initialized.current = true
+    async function restoreSession() {
+      try {
+        localStorage.removeItem('token')
+        const callback = await handleAuthCallback()
+        if (callback?.type === 'recovery') {
+          dispatch(logout())
+          navigate('/login', { replace: true, state: { resetPassword: true } })
+          return
+        }
+        const user = callback?.user ?? await getUser()
+        if (user) dispatch(login(user))
+        if (callback?.type === 'confirmation') {
+          toast.success('Email confirmed. You’re signed in.')
+          navigate('/app', { replace: true })
+        }
+      } catch (error) {
+        toast.error(error.message)
+      } finally {
+        dispatch(setLoading(false))
+      }
+    }
+    void restoreSession()
+  }, [dispatch, navigate])
 
   return (
     <>

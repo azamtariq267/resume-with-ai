@@ -1,6 +1,8 @@
 import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useNavigate } from 'react-router-dom'
+import { logout as signOut } from '@netlify/identity'
+import toast from 'react-hot-toast'
 import { logout } from '../app/features/authSlice'
 
 const Navbar = () => {
@@ -9,9 +11,14 @@ const Navbar = () => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
 
-    const logoutUser = () => {
-      navigate ('/')
-      dispatch(logout())
+    const logoutUser = async () => {
+      try {
+        await signOut()
+        dispatch(logout())
+        navigate('/')
+      } catch (error) {
+        toast.error(error.message)
+      }
     }
 
 

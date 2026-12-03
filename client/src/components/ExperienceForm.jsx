@@ -1,12 +1,10 @@
 import { Briefcase, Loader2, Plus, Sparkles, Trash2 } from 'lucide-react'
 import React, { useState } from 'react'
 import toast from 'react-hot-toast';
-import { useSelector } from 'react-redux';
 import api from '../configs/api';
 
 const ExperienceForm = ({ data = [], onChange }) => {
 
-  const {token} = useSelector(state => state.auth)
   const [generatingIndex, setGeneratingIndex] = useState(-1)
 
   const addExperience = () => {
@@ -38,10 +36,10 @@ const ExperienceForm = ({ data = [], onChange }) => {
     const prompt = `enhance this job description ${experience.description} for the position of ${experience.position} at ${experience.company}.`
     
     try {
-      const { data: responseData } = await api.post('/api/ai/enhance-job-description', {userContent: prompt}, {headers: { Authorization: `Bearer ${token}`}})
+      const { data: responseData } = await api.post('/api/ai/enhance-job-description', {userContent: prompt})
       updateExperience(index, "description", responseData.enhancedContent)
     } catch (error) {
-      toast.error(error.message)
+      toast.error(error?.response?.data?.message || error.message)
     } finally {
       setGeneratingIndex(-1)
     }
